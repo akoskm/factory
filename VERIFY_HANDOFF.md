@@ -1,16 +1,17 @@
 # Handoff: Factory PR-attached verify
 
-## State (2026-11-27)
-- Dogfood product is now **Neo Todo** (`akoskm/neo-todo`), not self-dogfood on factory.
+## State (2026-11-28)
+- Dogfood product is **Neo Todo** (`akoskm/neo-todo`), not self-dogfood on factory.
 - Factory Dogfood source (`akoskm/factory`) **disabled**.
-- Product adapters removed from engine tree: `.factory/*`, product `factory-proof.yml` (deleted, staged).
+- Product adapters removed from engine tree: `.factory/*`, product `factory-proof.yml`.
 - Engine keeps `templates/proof/**` + `src/verify/**`.
-- Neo-todo bootstrap PR #3 merged: generated Playwright web recorder into neo-todo `.factory/`.
+- Bootstrap is **agent-first** (stack-agnostic).
 
 ## Architecture (do not regress)
 - **Engine is stack-agnostic.** Dispatch product workflow → collect `./proof/` uploads → Inbox/PR hold. No UI driver in engine.
-- **Bootstrap adapters only:** `package.json` → Playwright starter; iOS/desktop/unknown → agent stub. Product owns/replaces `.factory/record-proof.sh`.
-- `detectStackHint` → `runsOn` + `recorder: web|native`.
+- **Bootstrap:** one agent stub for all stacks. Product owns/replaces `.factory/record-proof.sh` (Playwright / XCUITest / Maestro / …).
+- `detectStackHint` → `runsOn` + `startHint` only (not a recorder flavor enum).
+- Do not put Next/Vite/`preview`/Playwright start heuristics in the engine.
 
 ## Classification of current factory working tree
 
@@ -20,9 +21,9 @@
 - `D .github/workflows/factory-proof.yml`
 
 ### Engine hardenings (separate commit)
-- `src/verify/activities.ts` — artifact unzip, real-media accept, reuse fix, setup PR copy, no package.json fallback assume
-- `src/verify/workflow-template.ts` + test — `recorder: web|native`, native stub, upload continue-on-error
-- `templates/proof/*` — docs + continue-on-error
+- `src/verify/activities.ts` — artifact unzip, real-media accept, reuse fix, setup PR copy
+- `src/verify/workflow-template.ts` + test — agent-first stub, upload continue-on-error
+- `templates/proof/*` — docs + agent stub
 - `README.md` — stack-agnostic contract
 
 ### Notes only
@@ -40,9 +41,9 @@
 ## Known pitfalls
 - Dispatch `Not Found` right after merging setup PR — Continue once Actions indexes the workflow.
 - Empty encrypted secrets → `invalid ciphertext` (third segment empty).
-- Dual Vite ports; dead tunnel (mitigated: continue-on-error + artifact unzip).
+- Dead tunnel (mitigated: continue-on-error + artifact unzip).
 
 ## Do not
-- Hardcode Playwright into verify engine/activities.
+- Hardcode Playwright / Next / Vite start logic into verify engine/activities.
 - Treat stub PNGs as success.
 - Put product `.factory/record-proof.sh` back into the factory engine repo.

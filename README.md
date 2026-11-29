@@ -54,7 +54,7 @@ When the pipeline hits **verify**, Factory plans a scenario, ensures a product-r
 
 **Engine contract is stack-agnostic:** dispatch product workflow → collect `./proof/` uploads → Inbox/PR hold. No UI driver inside the verify engine.
 
-Bootstrap only picks a starter `.factory/record-proof.sh`: Playwright for `package.json` (web), agent stub for iOS/desktop/unknown. Product replaces that script for XCUITest / Maestro / etc. Stub/1×1 images are rejected.
+Bootstrap writes one stack-agnostic agent stub as `.factory/record-proof.sh` (needs `CURSOR_API_KEY` / `ANTHROPIC_API_KEY`). Product may replace it with Playwright / XCUITest / Maestro / etc. Stub/1×1 images are rejected. `detectStackHint` only picks Actions `runs-on`.
 
 See [`templates/proof/`](templates/proof/) for the workflow contract and a sample verify agent frontmatter for factory-config. Set `FACTORY_PUBLIC_URL` so CI can reach Factory’s upload endpoint.
 
