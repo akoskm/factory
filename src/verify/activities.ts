@@ -468,7 +468,7 @@ export async function ensureProofWorkflow(input: {
     });
 
     const paths = await listRepoPaths(api, ctx.owner, ctx.repo, ctx.defaultBranch);
-    // Empty listing → native stub (do not assume package.json/web).
+    // Empty listing → ubuntu + generic start hint (do not assume package.json).
     const hint = detectStackHint(paths);
     await mkdir(path.join(cwd, ".github", "workflows"), { recursive: true });
     await mkdir(path.join(cwd, ".factory"), { recursive: true });
@@ -483,7 +483,7 @@ export async function ensureProofWorkflow(input: {
     );
     await writeFile(
       path.join(cwd, ".factory", "record-proof.sh"),
-      renderRecordProofScript(hint.startHint, hint.recorder),
+      renderRecordProofScript(hint.startHint),
       { encoding: "utf8", mode: 0o755 },
     );
     await writeFile(
@@ -500,10 +500,6 @@ export async function ensureProofWorkflow(input: {
       token: ctx.token,
     });
     await github.pushBranch(cwd, SETUP_BRANCH, { force: true });
-    const recorderNote =
-      hint.recorder === "web"
-        ? "Recorder bootstrap: Playwright (web/`package.json` default). Replace `.factory/record-proof.sh` if you prefer another driver."
-        : "Recorder bootstrap: agent stub only (no Playwright). Replace `.factory/record-proof.sh` with XCUITest/Maestro/desktop automation — same `./proof/` contract.";
     const pr = await github.ensureBranchAndPr({
       branch: SETUP_BRANCH,
       base: ctx.defaultBranch,
@@ -512,7 +508,7 @@ export async function ensureProofWorkflow(input: {
         "Factory generated this workflow so verify can record user-visible behavior on feature PRs.",
         "",
         "Engine contract: dispatch → upload files from `./proof/` → Inbox/PR hold. No UI driver inside Factory.",
-        recorderNote,
+        "Recorder bootstrap: agent stub (stack-agnostic). Replace `.factory/record-proof.sh` with Playwright/XCUITest/Maestro/desktop automation if you prefer — same `./proof/` contract.",
         "",
         "Inputs: `sha`, `scenario`, `pr_number`, `upload_url`, `upload_token`.",
         "",
